@@ -20,7 +20,8 @@ const path = require('node:path');
 const environment = process.argv[process.argv.indexOf('--deployment-environment') + 1];
 if (!['all', 'uzh', 'maxp'].includes(environment)) process.exit(1);
 for (const selected of environment === 'all' ? ['uzh', 'maxp'] : [environment]) {
- const output = path.join('app', selected, 'index.html');
+ const output = process.argv.includes('--output')
+    ? process.argv[process.argv.indexOf('--output') + 1] : path.join('app', selected, 'index.html');
  fs.mkdirSync(path.dirname(output), {recursive: true});
  fs.writeFileSync(output, selected);
 }
@@ -38,7 +39,20 @@ for (const selected of environment === 'all' ? ['uzh', 'maxp'] : [environment]) 
     assert.equal(await readFile(uzh, 'utf8'), 'unchanged', 'building maxp does not overwrite uzh');
     await assert.rejects(run('make', ['app', 'DEPLOYMENT_ENVIRONMENT=invalid'], {cwd: directory}));
     assert.equal(await readFile(uzh, 'utf8'), 'unchanged');
+    // Simulate installed dependencies and capture publisher arguments without SSH.
+    await writeFile(path.join(directory, 'package-lock.json'), '{}');
+    await mkdir(path.join(directory, 'node_modules/.bin'), {recursive: true});
+    await writeFile(path.join(directory, 'node_modules/.bin/esbuild'), '');
+    const publish = async target => (await run('make', ['-s', target, 'PUBLISH=echo'], {cwd: directory})).stdout.trim();
+    assert.match(await publish('deploy-staging'), /it-emissions staging app\/site\/it-emissions$/);
+    assert.equal(await readFile(path.join(directory, 'app/site/it-emissions/index.html'), 'utf8'), 'maxp');
+    assert.equal(await readFile(uzh, 'utf8'), 'unchanged');
+
     await run('make', ['-C', 'src', 'clean'], {cwd: directory});
+    await writeFile(path.join(directory, 'build.cjs'), 'process.exit(1)');
+    assert.equal(await publish('deploy-prod'), 'it-emissions promote');
+    assert.equal(await publish('deploy-status'), 'it-emissions status');
+    assert.equal(await publish('rollback'), 'it-emissions rollback');
     await assert.rejects(access(path.join(directory, 'app')), {code: 'ENOENT'});
     await access(path.join(directory, 'src/Makefile'));
 });

@@ -33,10 +33,15 @@ npm run build -- --check
 
 With no environment flag (or `--deployment-environment all`), the build produces
 both directories. Selecting one environment leaves the other output intact.
-Both outputs embed styles, fonts and Chart.js; the personal-site logo is embedded
+Both outputs embed styles, fonts and Chart.js; the standalone logo is embedded
 too. Deployment flags select presentation only: application code, model defaults,
 saved configurations and calculations are identical. Deploy either directory as
 it stands; its `index.html` is an ordinary file and needs no external assets.
+
+For a standalone preview, run `make preview` and open
+<http://127.0.0.1:8000/it-emissions/>. This uses Python 3 for the local
+server. Use `make build` to generate just the standalone page under
+`app/site/it-emissions/`. See [INSTALL.md](INSTALL.md) for publishing.
 
 Each input panel has a folding toggle (▼ open, ◀ closed). All panels start open
 except Device Duty Cycles. Bookmarked URLs preserve the fold states; Reset
