@@ -16,7 +16,7 @@ PUBLISH ?= ../system/bin/publish-project
 PORT ?= 8000
 SITE_DIR = app/site/it-emissions
 
-.PHONY: build preview deploy-staging deploy-status deploy-prod rollback
+.PHONY: build preview deploy-staging deploy-status deploy-prod rollback prune-check prune
 
 # Reuse the standalone layout. The UZH build has a separate lifecycle.
 build: node_modules/.bin/esbuild
@@ -38,5 +38,5 @@ deploy-status:
 deploy-prod:
 	"$(PUBLISH)" it-emissions promote
 
-rollback:
-	"$(PUBLISH)" it-emissions rollback
+rollback prune-check prune:
+	"$(PUBLISH)" it-emissions $@

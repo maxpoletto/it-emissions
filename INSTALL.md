@@ -14,6 +14,11 @@ browser tests. Local preview also uses Python 3.
 | `make deploy-status` | Show the staging, production and previous production release hashes. |
 | `make deploy-prod` | Verify and promote the current staging release to <https://poletto.org/it-emissions/> without rebuilding. |
 | `make rollback` | Swap production and the previous release. Staging stays put. |
+| `make prune-check` | List unreferenced releases on the server without removing them. |
+| `make prune` | Run the same cleanup that follows staging and promotion. |
+
+Successful staging uploads and promotions keep only the releases linked
+by `staging`, `production` and `previous`. Rollback goes back one release.
 
 Test a saved configuration and a fresh page on staging before promoting.
 Check the staging hash again if someone else may have deployed since your
