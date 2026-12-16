@@ -37,8 +37,7 @@ CMS build, paper and host site styles are independent of this release.
    preview. Then run `make deploy-prod` and verify the public URL.
 3. In `~/src/system/ansible`, review `make maxpdotnet-check` and apply
    `make maxpdotnet` to redirect existing maxp.net calculator bookmarks.
-   Test a bookmark with its original `?config=` query. The paper PDF keeps
-   its original URL.
+   Test a bookmark with its original `?config=` query.
 4. Publish the updated maxp.net homepage once the public calculator is
    available. The poletto.org homepage can stay unchanged.
 
